@@ -22,7 +22,7 @@ export function setLocale(locale: Locale): void {
 export function t(key: TranslationKey, locale?: Locale): string {
   const l = locale ?? getLocale();
   const dict = translations[l] ?? translations.en;
-  // Fall back to English if translation missing (Spanish is intentionally incomplete)
+  // Fall back to English if a translation is missing or intentionally left blank.
   return dict[key] || translations.en[key] || key;
 }
 

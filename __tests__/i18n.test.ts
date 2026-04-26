@@ -15,10 +15,10 @@ describe("i18n", () => {
     expect(t("nav.projects", "de")).toBe("Projekte");
   });
 
-  it("falls back to English for incomplete Spanish keys", () => {
-    // projects.empty.hint is empty in es.json — should fall back to en
-    const result = t("projects.empty.hint", "es");
-    expect(result.length).toBeGreaterThan(0);
+  it("returns completed Spanish translations", () => {
+    expect(t("projects.empty.hint", "es")).toBe("Crea tu primer proyecto para empezar");
+    expect(t("settings.keyboard", "es")).toBe("Atajos de teclado");
+    expect(t("login.hint", "es")).toBe("Usa demo@example.com con cualquier contraseña");
   });
 
   it("SUPPORTED_LOCALES includes en, de, es", () => {
