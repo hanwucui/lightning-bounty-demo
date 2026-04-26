@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  FilterTabs,
+  type TodoFilter,
+} from "@/components/FilterTabs";
 import { TodoItem, type Todo } from "@/components/TodoItem";
 
 export default function HomePage() {
@@ -10,6 +14,13 @@ export default function HomePage() {
     { id: "2", text: "Add dark mode toggle", done: false },
   ]);
   const [input, setInput] = useState("");
+  const [filter, setFilter] = useState<TodoFilter>("all");
+
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === "active") return !todo.done;
+    if (filter === "completed") return todo.done;
+    return true;
+  });
 
   const add = () => {
     const text = input.trim();
@@ -48,8 +59,14 @@ export default function HomePage() {
         </button>
       </div>
 
+      <FilterTabs value={filter} onChange={setFilter} />
+
+      <p className="text-sm text-fg/70">
+        Showing {visibleTodos.length} of {todos.length} todos
+      </p>
+
       <ul>
-        {todos.map((t) => (
+        {visibleTodos.map((t) => (
           <TodoItem
             key={t.id}
             todo={t}
