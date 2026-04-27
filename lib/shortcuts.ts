@@ -19,6 +19,24 @@ export function getShortcuts(): Shortcut[] {
   return [...registry];
 }
 
+export function getShortcutHelpItems(): Array<Pick<Shortcut, "key" | "modifier" | "description">> {
+  return [
+    ...getShortcuts().map(({ key, modifier, description }) => ({ key, modifier, description })),
+    {
+      key: "?",
+      description: "Show/hide this panel",
+    },
+    {
+      key: "/",
+      description: "Focus search (when visible)",
+    },
+    {
+      key: "Escape",
+      description: "Close modal / dismiss",
+    },
+  ];
+}
+
 export function handleKeydown(e: KeyboardEvent): void {
   // Don't trigger inside inputs/textareas
   const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
@@ -41,7 +59,7 @@ export function handleKeydown(e: KeyboardEvent): void {
 }
 
 // Human-readable modifier label
-export function shortcutLabel(s: Shortcut): string {
+export function shortcutLabel(s: Pick<Shortcut, "key" | "modifier">): string {
   const mod = s.modifier ? `${s.modifier === "meta" ? "⌘" : s.modifier.toUpperCase()}+` : "";
   return `${mod}${s.key.toUpperCase()}`;
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getShortcuts, shortcutLabel } from "@/lib/shortcuts";
+import { getShortcutHelpItems, shortcutLabel } from "@/lib/shortcuts";
 import { Modal } from "./ui/Modal";
 
 export function ShortcutsHelp() {
   const [open, setOpen] = useState(false);
-  const shortcuts = getShortcuts();
+  const shortcuts = getShortcutHelpItems();
 
   useEffect(() => {
     function handler(e: KeyboardEvent) {
@@ -25,22 +25,16 @@ export function ShortcutsHelp() {
       <Modal open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts">
         <table className="w-full text-sm">
           <tbody>
-            {shortcuts.map((s) => (
-              <tr key={s.key + s.modifier} className="border-t border-[--border]">
+            {shortcuts.map((shortcut) => (
+              <tr key={`${shortcut.key}-${shortcut.modifier ?? "none"}`} className="border-t border-[--border]">
                 <td className="py-2 pr-4">
                   <kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg]">
-                    {shortcutLabel(s)}
+                    {shortcutLabel(shortcut)}
                   </kbd>
                 </td>
-                <td className="py-2 text-[--text-muted]">{s.description}</td>
+                <td className="py-2 text-[--text-muted]">{shortcut.description}</td>
               </tr>
             ))}
-            <tr className="border-t border-[--border]">
-              <td className="py-2 pr-4">
-                <kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg]">?</kbd>
-              </td>
-              <td className="py-2 text-[--text-muted]">Show/hide this panel</td>
-            </tr>
           </tbody>
         </table>
       </Modal>

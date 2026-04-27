@@ -22,6 +22,14 @@ function sanitizeMinutes(value: unknown, fallback: number): number {
   return rounded;
 }
 
+function safelyAccessLocalStorage(action: () => void): void {
+  try {
+    action();
+  } catch {
+    // Ignore storage access failures (private mode, disabled storage, quota errors)
+  }
+}
+
 export function getDefaultPomodoroSettings(): PomodoroSettings {
   return { ...DEFAULT_SETTINGS };
 }
@@ -49,7 +57,9 @@ export function savePomodoroSettings(settings: PomodoroSettings): PomodoroSettin
   };
 
   if (isBrowser()) {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
+    safelyAccessLocalStorage(() => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
+    });
   }
 
   return normalized;
@@ -57,5 +67,8 @@ export function savePomodoroSettings(settings: PomodoroSettings): PomodoroSettin
 
 export function clearPomodoroSettings(): void {
   if (!isBrowser()) return;
-  localStorage.removeItem(SETTINGS_KEY);
+
+  safelyAccessLocalStorage(() => {
+    localStorage.removeItem(SETTINGS_KEY);
+  });
 }

@@ -83,9 +83,10 @@ export function PomodoroTimer({ taskTitle, onToast }: PomodoroTimerProps) {
   const [timer, setTimer] = useState<PomodoroSnapshot>(() => createPomodoroState(durations));
   const { permission, requestPermission } = useNotificationSupport();
   const announcedSettingsRef = useRef<string | null>(null);
+  const [phaseCompletion, setPhaseCompletion] = useState<PomodoroPhase | null>(null);
 
   useEffect(() => {
-    setTimer((current) => pomodoroReducer(current, { type: "applySettings", durations }, durations).state);
+    setTimer((current: PomodoroSnapshot) => pomodoroReducer(current, { type: "applySettings", durations }, durations).state);
   }, [durations]);
 
   useEffect(() => {
@@ -96,27 +97,34 @@ export function PomodoroTimer({ taskTitle, onToast }: PomodoroTimerProps) {
   }, [onToast, settings.breakMinutes, settings.workMinutes]);
 
   useEffect(() => {
+    if (!phaseCompletion) return;
+
+    playChime();
+    const sentNotification = notifyPhaseComplete(phaseCompletion, taskTitle, permission);
+    const nextPhaseLabel = phaseCompletion === "work" ? "Break" : "Work";
+    onToast(
+      sentNotification
+        ? `${nextPhaseLabel} session started for ${taskTitle}`
+        : `${nextPhaseLabel} session started for ${taskTitle} (browser notifications unavailable)`,
+      "success",
+    );
+    setPhaseCompletion(null);
+  }, [onToast, permission, phaseCompletion, taskTitle]);
+
+  useEffect(() => {
     if (!timer.isRunning) return;
     const id = window.setInterval(() => {
-      setTimer((current) => {
+      setTimer((current: PomodoroSnapshot) => {
         const transition = pomodoroReducer(current, { type: "tick" }, durations);
         if (transition.phaseCompleted) {
-          playChime();
-          const sentNotification = notifyPhaseComplete(transition.phaseCompleted, taskTitle, permission);
-          const nextPhaseLabel = transition.phaseCompleted === "work" ? "Break" : "Work";
-          onToast(
-            sentNotification
-              ? `${nextPhaseLabel} session started for ${taskTitle}`
-              : `${nextPhaseLabel} session started for ${taskTitle} (browser notifications unavailable)`,
-            "success",
-          );
+          setPhaseCompletion(transition.phaseCompleted);
         }
         return transition.state;
       });
     }, 1000);
 
     return () => window.clearInterval(id);
-  }, [durations, onToast, permission, taskTitle, timer.isRunning]);
+  }, [durations, timer.isRunning]);
 
   async function handleEnableNotifications() {
     const result = await requestPermission();
@@ -143,7 +151,7 @@ export function PomodoroTimer({ taskTitle, onToast }: PomodoroTimerProps) {
           <Button
             variant="primary"
             size="sm"
-            onClick={() => setTimer((current) => pomodoroReducer(current, { type: timer.isRunning ? "pause" : "start" }, durations).state)}
+            onClick={() => setTimer((current: PomodoroSnapshot) => pomodoroReducer(current, { type: timer.isRunning ? "pause" : "start" }, durations).state)}
             aria-label={timer.isRunning ? "Pause pomodoro timer" : "Start pomodoro timer"}
           >
             {timer.isRunning ? "Pause" : "Start"}
@@ -151,7 +159,7 @@ export function PomodoroTimer({ taskTitle, onToast }: PomodoroTimerProps) {
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => setTimer((current) => pomodoroReducer(current, { type: "reset" }, durations).state)}
+            onClick={() => setTimer((current: PomodoroSnapshot) => pomodoroReducer(current, { type: "reset" }, durations).state)}
             aria-label="Reset pomodoro timer"
           >
             Reset

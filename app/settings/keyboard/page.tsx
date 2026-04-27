@@ -9,12 +9,14 @@ import {
   savePomodoroSettings,
   type PomodoroSettings,
 } from "@/lib/pomodoroSettings";
+import { getShortcutHelpItems, shortcutLabel } from "@/lib/shortcuts";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export default function KeyboardPage() {
   const { showToast } = useToast();
   const defaults = getDefaultPomodoroSettings();
   const [settings, setSettings] = useState<PomodoroSettings>(defaults);
+  const shortcuts = getShortcutHelpItems();
 
   useEffect(() => {
     setSettings(getPomodoroSettings());
@@ -45,30 +47,16 @@ export default function KeyboardPage() {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">P</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Go to Projects</td>
-            </tr>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">S</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Go to Stats</td>
-            </tr>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">,</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Go to Settings</td>
-            </tr>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">?</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Show keyboard shortcuts panel</td>
-            </tr>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">/</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Focus search (when visible)</td>
-            </tr>
-            <tr className="border-t border-[--border]">
-              <td className="px-4 py-3"><kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">Escape</kbd></td>
-              <td className="px-4 py-3 text-[--text-muted]">Close modal / dismiss</td>
-            </tr>
+            {shortcuts.map((shortcut) => (
+              <tr key={`${shortcut.key}-${shortcut.modifier ?? "none"}`} className="border-t border-[--border]">
+                <td className="px-4 py-3">
+                  <kbd className="font-mono text-xs px-2 py-0.5 border border-[--border] bg-[--bg] text-[--text]">
+                    {shortcutLabel(shortcut)}
+                  </kbd>
+                </td>
+                <td className="px-4 py-3 text-[--text-muted]">{shortcut.description}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
