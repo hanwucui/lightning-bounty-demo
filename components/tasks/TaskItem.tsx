@@ -8,6 +8,8 @@ import { TagBadge } from "@/components/tags/TagBadge";
 interface TaskItemProps {
   task: Task;
   projectId: string;
+  selected?: boolean;
+  onSelect?: (taskId: string, selected: boolean) => void;
   onDelete?: (id: string) => void;
 }
 
@@ -17,9 +19,19 @@ const priorityDot: Record<string, string> = {
   low: "bg-zinc-400",
 };
 
-export function TaskItem({ task, projectId, onDelete }: TaskItemProps) {
+export function TaskItem({ task, projectId, selected = false, onSelect, onDelete }: TaskItemProps) {
   return (
     <div className="border border-[--border] bg-[--surface] px-4 py-3 flex items-start gap-3 group hover:border-[--accent] transition-colors">
+      {onSelect && (
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={(event) => onSelect(task.id, event.target.checked)}
+          className="mt-1 h-4 w-4 shrink-0 accent-[--accent]"
+          aria-label={`Select task ${task.title}`}
+          data-testid={`select-task-${task.id}`}
+        />
+      )}
       {/* Priority indicator */}
       <span
         className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${priorityDot[task.priority]}`}

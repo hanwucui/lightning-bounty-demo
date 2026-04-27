@@ -47,6 +47,24 @@ export default function ProjectDetailPage() {
     showToast("Task deleted", "info");
   }
 
+  function handleTasksChange(nextTasks: Task[]) {
+    const previousTasks = getTasks(id);
+    const nextById = new Map(nextTasks.map((task) => [task.id, task]));
+
+    for (const task of previousTasks) {
+      if (!nextById.has(task.id)) {
+        deleteTask(task.id);
+      }
+    }
+
+    for (const task of nextTasks) {
+      saveTask(task);
+    }
+
+    setTasks(nextTasks);
+    showToast("Bulk changes saved", "success");
+  }
+
   function handleDeleteProject() {
     if (!project) return;
     if (!confirm(`Delete project "${project.name}" and all its tasks?`)) return;
@@ -127,7 +145,12 @@ export default function ProjectDetailPage() {
           <h2 className="font-display font-semibold text-[--text] mb-4">
             Tasks ({tasks.length})
           </h2>
-          <TaskList tasks={tasks} projectId={id} onDelete={handleDeleteTask} />
+          <TaskList
+            tasks={tasks}
+            projectId={id}
+            onTasksChange={handleTasksChange}
+            onDelete={handleDeleteTask}
+          />
         </div>
       </main>
 

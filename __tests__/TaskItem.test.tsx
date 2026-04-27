@@ -43,6 +43,18 @@ describe("TaskItem", () => {
     expect(screen.getByLabelText(/delete task/i)).toBeInTheDocument();
   });
 
+  it("shows selection checkbox when onSelect provided", () => {
+    render(<TaskItem task={task} projectId="proj-1" onSelect={vi.fn()} />);
+    expect(screen.getByLabelText(/select task fix the bug/i)).toBeInTheDocument();
+  });
+
+  it("calls onSelect with task id and checked state", () => {
+    const onSelect = vi.fn();
+    render(<TaskItem task={task} projectId="proj-1" onSelect={onSelect} />);
+    fireEvent.click(screen.getByLabelText(/select task fix the bug/i));
+    expect(onSelect).toHaveBeenCalledWith("task-1", true);
+  });
+
   it("does not show delete button when onDelete not provided", () => {
     render(<TaskItem task={task} projectId="proj-1" />);
     expect(screen.queryByLabelText(/delete task/i)).toBeNull();
