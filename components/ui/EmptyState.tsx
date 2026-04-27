@@ -1,5 +1,5 @@
+import { useId } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
 
 interface EmptyStateProps {
   title: string;
@@ -9,10 +9,12 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, actionHref, actionLabel }: EmptyStateProps) {
+  const titleId = useId();
+
   return (
     <section
       className="border border-dashed border-[--border] bg-[--surface] px-6 py-12 text-center"
-      aria-labelledby="empty-state-title"
+      aria-labelledby={titleId}
     >
       <div className="mx-auto flex max-w-xl flex-col items-center gap-6">
         <svg
@@ -32,16 +34,18 @@ export function EmptyState({ title, description, actionHref, actionLabel }: Empt
         </svg>
 
         <div className="space-y-2">
-          <h2 id="empty-state-title" className="font-display text-2xl font-semibold text-[--text]">
+          <h2 id={titleId} className="font-display text-2xl font-semibold text-[--text]">
             {title}
           </h2>
           <p className="mx-auto max-w-lg text-sm text-[--text-muted]">{description}</p>
         </div>
 
-        <Link href={actionHref} aria-label={actionLabel}>
-          <Button variant="primary" size="md" aria-label={actionLabel}>
-            {actionLabel}
-          </Button>
+        <Link
+          href={actionHref}
+          aria-label={actionLabel}
+          className="inline-flex font-display font-medium transition-colors duration-100 disabled:opacity-40 disabled:cursor-not-allowed bg-[--accent] text-white border border-[--accent] hover:bg-[--accent-dark] hover:border-[--accent-dark] px-4 py-2 text-sm"
+        >
+          {actionLabel}
         </Link>
       </div>
     </section>

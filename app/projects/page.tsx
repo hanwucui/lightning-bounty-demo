@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ProjectList } from "@/components/projects/ProjectList";
-import { Button } from "@/components/ui/Button";
 import { getProjects, getTasks } from "@/lib/storage";
 import type { Project, Task } from "@/lib/types";
 
@@ -33,10 +32,12 @@ export default function ProjectsPage() {
               </p>
             )}
           </div>
-          <Link href="/projects/new">
-            <Button variant="primary" size="md" aria-label="Create new project">
-              + New Project
-            </Button>
+          <Link
+            href="/projects/new"
+            aria-label="Create new project"
+            className="inline-flex font-display font-medium transition-colors duration-100 disabled:opacity-40 disabled:cursor-not-allowed bg-[--accent] text-white border border-[--accent] hover:bg-[--accent-dark] hover:border-[--accent-dark] px-4 py-2 text-sm"
+          >
+            + New Project
           </Link>
         </div>
 

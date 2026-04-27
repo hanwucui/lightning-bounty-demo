@@ -38,7 +38,7 @@ describe("ProjectList", () => {
 
     const createLink = screen.getByRole("link", { name: /create first project/i });
     expect(createLink).toHaveAttribute("href", "/projects/new");
-    expect(screen.getByRole("button", { name: /create first project/i })).toBeInTheDocument();
+    expect(createLink).toHaveTextContent(/create first project/i);
   });
 
   it("renders visible projects when data exists", () => {
