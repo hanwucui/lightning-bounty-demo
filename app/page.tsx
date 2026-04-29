@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { TodoItem, type Todo } from "@/components/TodoItem";
 
@@ -10,6 +10,7 @@ export default function HomePage() {
     { id: "2", text: "Add dark mode toggle", done: false },
   ]);
   const [input, setInput] = useState("");
+  const draggedIdRef = useRef<string | null>(null);
 
   const add = () => {
     const text = input.trim();
@@ -22,6 +23,32 @@ export default function HomePage() {
     setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
 
   const remove = (id: string) => setTodos(todos.filter((t) => t.id !== id));
+
+  const handleDragStart = (id: string) => {
+    draggedIdRef.current = id;
+  };
+
+  const handleDragOver = (e: React.DragEvent, _id: string) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (targetId: string) => {
+    const sourceId = draggedIdRef.current;
+    if (!sourceId || sourceId === targetId) return;
+
+    setTodos((prev) => {
+      const sourceIndex = prev.findIndex((t) => t.id === sourceId);
+      const targetIndex = prev.findIndex((t) => t.id === targetId);
+      if (sourceIndex === -1 || targetIndex === -1) return prev;
+
+      const next = [...prev];
+      const [moved] = next.splice(sourceIndex, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+
+    draggedIdRef.current = null;
+  };
 
   return (
     <div className="space-y-6">
@@ -55,6 +82,9 @@ export default function HomePage() {
             todo={t}
             onToggle={toggle}
             onDelete={remove}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
           />
         ))}
       </ul>
