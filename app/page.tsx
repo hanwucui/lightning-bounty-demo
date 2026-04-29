@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { TodoItem, type Todo } from "@/components/TodoItem";
+import { PomodoroTimer } from "@/components/PomodoroTimer";
 
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([
@@ -58,6 +59,8 @@ export default function HomePage() {
           />
         ))}
       </ul>
+
+      <PomodoroTimer />
     </div>
   );
 }
