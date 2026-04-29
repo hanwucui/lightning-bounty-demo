@@ -1,15 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TodoItem, type Todo } from "@/components/TodoItem";
+import { loadTodos, saveTodos } from "@/lib/db";
+
+const DEFAULT_TODOS: Todo[] = [
+  { id: "1", text: "Read the bounty spec", done: true },
+  { id: "2", text: "Add dark mode toggle", done: false },
+];
 
 export default function HomePage() {
-  const [todos, setTodos] = useState<Todo[]>([
-    { id: "1", text: "Read the bounty spec", done: true },
-    { id: "2", text: "Add dark mode toggle", done: false },
-  ]);
+  const [todos, setTodos] = useState<Todo[]>(DEFAULT_TODOS);
+  const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState("");
+
+  // Load from IndexedDB on mount
+  useEffect(() => {
+    loadTodos()
+      .then((stored) => {
+        if (stored.length > 0) setTodos(stored);
+      })
+      .catch(() => {
+        // IndexedDB unavailable — use defaults
+      })
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // Save to IndexedDB on every change (after initial load)
+  useEffect(() => {
+    if (loaded) {
+      saveTodos(todos).catch(() => {
+        // Silently fail if IndexedDB unavailable
+      });
+    }
+  }, [todos, loaded]);
 
   const add = () => {
     const text = input.trim();
