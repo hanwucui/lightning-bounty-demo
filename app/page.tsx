@@ -4,6 +4,23 @@ import { useState } from "react";
 import Link from "next/link";
 import { TodoItem, type Todo } from "@/components/TodoItem";
 
+export function parseCsv(csv: string): Todo[] {
+  return csv
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const parts = line.split(",").map((s) => s.trim());
+      const text = parts[0];
+      const doneStr = parts[1];
+      return {
+        id: crypto.randomUUID(),
+        text,
+        done: doneStr?.toLowerCase() === "true" || doneStr === "1",
+      };
+    });
+}
+
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([
     { id: "1", text: "Read the bounty spec", done: true },
@@ -22,6 +39,21 @@ export default function HomePage() {
     setTodos(todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
 
   const remove = (id: string) => setTodos(todos.filter((t) => t.id !== id));
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result;
+      if (typeof text === "string") {
+        const imported = parseCsv(text);
+        setTodos((prev) => [...prev, ...imported]);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
 
   return (
     <div className="space-y-6">
@@ -46,6 +78,16 @@ export default function HomePage() {
         >
           add
         </button>
+        <label className="rounded border border-fg/20 px-4 py-2 font-medium cursor-pointer hover:bg-fg/5">
+          Import CSV
+          <input
+            type="file"
+            accept=".csv"
+            onChange={handleImport}
+            className="hidden"
+            data-testid="csv-import"
+          />
+        </label>
       </div>
 
       <ul>
